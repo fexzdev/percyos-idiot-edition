@@ -1,0 +1,53 @@
+# PercyOS boot animation: a glowing green trident with a rotating ring of wave lights.
+
+Window.SetBackgroundTopColor(0.02, 0.14, 0.11);
+Window.SetBackgroundBottomColor(0.01, 0.06, 0.05);
+
+frame_count = 24;
+for (i = 0; i < frame_count; i++) {
+    frames[i] = Image("frame-" + i + ".png");
+}
+
+logo = Sprite();
+logo.SetImage(frames[0]);
+
+title_image = Image.Text("PercyOS", 0.31, 1.0, 0.83, 1.0);
+title = Sprite(title_image);
+
+subtitle_image = Image.Text("Camp Half-Blood is online", 0.55, 0.85, 0.95, 1.0);
+subtitle = Sprite(subtitle_image);
+
+tick = 0;
+frame = 0;
+
+update_layout = function () {
+    sw = Window.GetWidth();
+    sh = Window.GetHeight();
+
+    logo.SetX(sw / 2 - logo.GetImage().GetWidth() / 2);
+    logo.SetY(sh / 2 - logo.GetImage().GetHeight() / 2 - 56);
+
+    title.SetX(sw / 2 - title.GetImage().GetWidth() / 2);
+    title.SetY(sh / 2 + 220);
+
+    subtitle.SetX(sw / 2 - subtitle.GetImage().GetWidth() / 2);
+    subtitle.SetY(sh / 2 + 264);
+};
+
+refresh = function () {
+    tick++;
+    if (tick % 2 == 0) {
+        frame = (frame + 1) % frame_count;
+        logo.SetImage(frames[frame]);
+    }
+    if (tick % 4 == 0) {
+        update_layout();
+    }
+    # Gentle pulse on the title.
+    pulse = 0.78 + 0.22 * Math.Sin(tick / 18);
+    title.SetOpacity(pulse);
+    subtitle.SetOpacity(0.65 + 0.25 * Math.Sin(tick / 18 + 1));
+};
+
+update_layout();
+Plymouth.SetRefreshFunction(refresh);

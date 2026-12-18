@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# PercyOS Install Manager: install PercyOS to disk with archinstall.
+if ! command -v archinstall >/dev/null 2>&1; then
+    echo "archinstall is not installed. Run: zeus pacman -S archinstall"
+    read -r -p "Press Enter to close..."
+    exit 1
+fi
+exec archinstall

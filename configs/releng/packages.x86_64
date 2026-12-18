@@ -35,6 +35,7 @@ fsarchiver
 ghostty-terminfo
 git
 gnome
+gnome-terminal
 gnome-tweaks
 gpart
 gpm
@@ -93,6 +94,7 @@ partclone
 parted
 partimage
 pcsclite
+plymouth
 ppp
 pptpclient
 pv

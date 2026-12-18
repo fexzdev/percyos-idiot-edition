@@ -5,6 +5,9 @@ picture-options='zoom'
 primary-color='#0b3d2e'
 secondary-color='#0b3d2e'
 
+[org.gnome.shell]
+favorite-apps=['percyos-install.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Settings.desktop']
+
 [org.gnome.desktop.screensaver]
 picture-uri='file:///usr/share/backgrounds/percyos/defaultscreen.jpg'
 picture-uri-dark='file:///usr/share/backgrounds/percyos/defaultscreen.jpg'

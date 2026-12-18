@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PercyOS Install Manager
+Comment=Install PercyOS to your disk with archinstall
+Exec=percyos-install
+Icon=system-software-install
+Terminal=true
+Categories=System;Settings;
+Keywords=install;percyos;archinstall;setup;
+StartupNotify=true

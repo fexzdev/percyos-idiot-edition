@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PercyOS
+Description=PercyOS boot animation with a green trident
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/percyos
+ScriptFile=/usr/share/plymouth/themes/percyos/percyos.script
