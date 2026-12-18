@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PercyOS: Idiot Edition — Hyprland Web Demo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mocha: {
+              base: '#1e1e2e',
+              mantle: '#181825',
+              crust: '#11111b',
+              surface0: '#313244',
+              surface1: '#45475a',
+              text: '#cdd6f4',
+              subtext: '#a6adc8',
+              lavender: '#b4befe',
+              blue: '#89b4fa',
+              sapphire: '#74c7ec',
+              mauve: '#cba6f7',
+              pink: '#f5c2e7',
+              red: '#f38ba8',
+              peach: '#fab387',
+              yellow: '#f9e2af',
+              green: '#a6e3a1',
+              teal: '#94e2d5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Riced Catppuccin Mocha / Tokyo Night dark aurora mesh wallpaper */
+    .hypr-wallpaper {
+      background-color: #11111b;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 15% 20%, rgba(137, 180, 250, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 50% at 85% 18%, rgba(203, 166, 247, 0.24) 0%, transparent 58%),
+        radial-gradient(ellipse 60% 55% at 50% 90%, rgba(245, 194, 231, 0.14) 0%, transparent 62%),
+        radial-gradient(ellipse 40% 40% at 75% 75%, rgba(148, 226, 213, 0.12) 0%, transparent 55%),
+        linear-gradient(135deg, #0e0e16 0%, #161623 50%, #11111b 100%);
+    }
+
+    /* Animated subtle gradient border for active Hyprland window */
+    @keyframes borderGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hypr-tile {
+      position: relative;
+      border-radius: 14px;
+      padding: 2px;
+      background: rgba(69, 71, 90, 0.45);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .hypr-tile.active {
+      background: linear-gradient(120deg, #89dceb, #cba6f7, #f5c2e7, #89b4fa, #89dceb);
+      background-size: 300% 300%;
+      animation: borderGlow 6s ease infinite;
+      box-shadow: 0 0 24px -4px rgba(203, 166, 247, 0.35), 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .hypr-tile-inner {
+      border-radius: 12px;
+      background: rgba(24, 24, 37, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .hypr-tile.floating {
+      position: fixed !important;
+      z-index: 60 !important;
+      width: min(560px, 90vw) !important;
+      height: min(400px, 70vh) !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 30px rgba(137, 220, 235, 0.28);
+    }
+
+    /* Waybar floating pill */
+    .waybar-pill {
+      background: rgba(24, 24, 37, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(205, 214, 244, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Workspace pill animations */
+    .ws-pill {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ws-pill.active {
+      background: linear-gradient(90deg, #89b4fa, #cba6f7);
+      color: #11111b;
+      padding-left: 14px;
+      padding-right: 14px;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(180, 190, 254, 0.45);
+    }
+
+    /* Smooth window spawn */
+    @keyframes tileIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .tile-anim {
+      animation: tileIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(205, 214, 244, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(203, 166, 247, 0.45); }
+
+    /* Kernel panic scanlines */
+    .bsod-screen {
+      background: #102a71;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12),
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden hypr-wallpaper font-sans text-mocha-text select-none flex flex-col">
+
+  <!-- ========================= -->
+  <!-- 1. FAKE BSOD / PANIC      -->
+  <!-- ========================= -->
+  <div id="bsod-overlay" class="hidden fixed inset-0 z-[10000] bsod-screen text-white p-8 sm:p-16 flex flex-col justify-center font-mono cursor-pointer">
+    <div class="max-w-3xl space-y-6">
+      <div class="text-7xl sm:text-8xl font-bold leading-none text-mocha-sapphire">:(</div>
+      <h2 class="text-xl sm:text-3xl font-semibold leading-snug">
+        Hyprland Crash: PercyOS ran out of braincells.
+      </h2>
+      <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+        The potato powering your Wayland compositor dropped below 1.2V. Your fake dotfiles are completely safe.
+      </p>
+      <div class="text-sm sm:text-base font-bold text-mocha-yellow">
+        Stop code: ID10T_WAYLAND_TILING_BADLY
+      </div>
+      <div class="pt-4">
+        <span class="px-4 py-2 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm animate-pulse">
+          Press ANY KEY or click anywhere to reload Hyprland
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= -->
+  <!-- 2. WOFI QUICK LAUNCHER    -->
+  <!-- ========================= -->
+  <div id="wofi-overlay" class="hidden fixed inset-0 z-[9000] bg-black/55 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4">
+    <div class="w-full max-w-lg rounded-2xl p-[2px] bg-gradient-to-br from-mocha-sapphire via-mocha-mauve to-mocha-pink shadow-2xl tile-anim">
+      <div class="rounded-[14px] bg-mocha-mantle/95 p-3.5 space-y-3">
+        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-mocha-surface0/70 border border-white/10">
+          <span class="text-mocha-mauve font-mono text-sm"></span>
+          <input id="wofi-input" type="text" placeholder="Search PercyOS apps... (type to filter)" class="flex-1 bg-transparent text-sm text-mocha-text placeholder-mocha-subtext/60 outline-none font-mono" autocomplete="off" />
+          <span class="text-[10px] font-mono text-mocha-subtext px-1.5 py-0.5 rounded bg-mocha-crust/80">ESC</span>
+        </div>
+        <div id="wofi-list" class="space-y-1 max-h-72 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= -->
+  <!-- 3. WAYBAR TOP BAR         -->
+  <!-- ========================= -->
+  <header class="shrink-0 z-[5000] px-2.5 sm:px-3 pt-2.5 pb-1 flex items-center justify-between gap-2 text-xs font-mono">
+    <!-- Left: Launcher & Workspaces -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="launcher-btn" title="Open Wofi Launcher (Alt+Space or /)" class="waybar-pill h-8 px-3 rounded-full flex items-center gap-1.5 text-mocha-sapphire hover:text-white hover:bg-mocha-surface0/80 transition cursor-pointer shrink-0">
+        <span class="font-bold"></span>
+        <span class="hidden sm:inline font-semibold text-mocha-text">Wofi</span>
+      </button>
+
+      <div id="workspace-bar" class="waybar-pill h-8 px-1.5 rounded-full flex items-center gap-1 shrink-0">
+        <!-- Pills 1-5 generated by JS -->
+      </div>
+    </div>
+
+    <!-- Center: Active Window Title & Clock -->
+    <div class="waybar-pill h-8 px-3.5 rounded-full hidden md:flex items-center gap-2.5 max-w-[38vw] truncate">
+      <span class="w-1.5 h-1.5 rounded-full bg-mocha-mauve shrink-0"></span>
+      <span id="focused-title" class="text-mocha-lavender font-semibold truncate">IdiotShell</span>
+      <span class="text-mocha-surface1">|</span>
+      <span id="waybar-clock" class="text-mocha-text font-medium shrink-0">09:46</span>
+    </div>
+
+    <!-- Right: System Stats Pills -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="browser-bar-btn" title="Open IdiotBrowser" class="waybar-pill h-8 px-2.5 rounded-full flex items-center gap-1.5 text-[11px] text-mocha-sapphire hover:text-white hover:bg-mocha-surface0/80 transition cursor-pointer">
+        <span>🌐</span>
+        <span class="hidden sm:inline font-semibold text-mocha-text">Browser</span>
+      </button>
+      <div class="waybar-pill h-8 px-2.5 rounded-full hidden lg:flex items-center gap-2 text-[11px]">
+        <span class="text-mocha-green">CPU <strong id="stat-cpu">12%</strong></span>
+        <span class="text-mocha-surface1">•</span>
+        <span class="text-mocha-peach">RAM <strong id="stat-ram">14%</strong></span>
+      </div>
+      <div class="waybar-pill h-8 px-2.5 rounded-full hidden sm:flex items-center gap-2 text-[11px] text-mocha-text">
+        <span class="text-mocha-yellow">BAT 69%</span>
+        <span class="text-mocha-surface1">|</span>
+        <span class="text-mocha-sapphire">WiFi</span>
+      </div>
+      <button id="power-btn" title="Trigger Kernel Panic (Demo)" class="waybar-pill h-8 w-8 rounded-full flex items-center justify-center text-mocha-red hover:bg-mocha-red/20 transition cursor-pointer">
+        ⏻
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================= -->
+  <!-- 4. HYPRLAND TILING STAGE  -->
+  <!-- ========================= -->
+  <main id="tiling-stage" class="flex-1 min-h-0 p-2.5 sm:p-3 overflow-hidden relative">
+    <!-- Preset dwindle grid injected here -->
+  </main>
+
+  <!-- ========================= -->
+  <!-- 5. SUBTLE HINTS FOOTER    -->
+  <!-- ========================= -->
+  <footer class="shrink-0 h-7 px-3 pb-1.5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-mocha-subtext/80">
+    <div class="flex items-center gap-3 overflow-x-auto whitespace-nowrap">
+      <span><kbd class="px-1.5 py-0.5 rounded bg-mocha-surface0/70 text-mocha-text">1–5</kbd> workspaces</span>
+      <span><kbd class="px-1.5 py-0.5 rounded bg-mocha-surface0/70 text-mocha-text">Alt+Space</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-mocha-surface0/70 text-mocha-text">/</kbd> Wofi launcher</span>
+      <span class="hidden sm:inline"><kbd class="px-1.5 py-0.5 rounded bg-mocha-surface0/70 text-mocha-text">click tile</kbd> focus</span>
+    </div>
+    <a href="https://github.com/fexzdev/percyos-idiot-edition" target="_blank" rel="noopener noreferrer" class="hover:text-mocha-sapphire transition shrink-0 ml-2">
+      fexzdev/percyos-idiot-edition ↗
+    </a>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-[9500] px-4 py-1.5 rounded-full bg-mocha-surface0/95 border border-mocha-mauve/40 text-mocha-text font-mono text-xs shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // APP REGISTRY
+    // =========================================================================
+    const APPS = {
+      terminal: { id: 'terminal', title: 'IdiotShell', icon: '💻', desc: 'Hyprland terminal with fastfetch', render: renderTerminal },
+      browser:  { id: 'browser',  title: 'IdiotBrowser', icon: '🌐', desc: 'Connect to the live internet', render: renderBrowser },
+      readme:   { id: 'readme',   title: 'README / About', icon: '📖', desc: 'About PercyOS: Idiot Edition', render: renderReadme },
+      notepad:  { id: 'notepad',  title: 'Big Button Notepad', icon: '📝', desc: 'Oversized localStorage notes', render: renderNotepad },
+      calc:     { id: 'calc',     title: 'Sarcastic Calculator', icon: '🧮', desc: 'Questionable math with snark', render: renderCalculator },
+      btop:     { id: 'btop',     title: 'System Monitor (btop)', icon: '📊', desc: 'Fake potato resource monitor', render: renderBtop },
+      trash:    { id: 'trash',    title: 'Regrets (Trash)', icon: '🗑️', desc: 'Emptiable bin of poor choices', render: renderTrash }
+    };
+
+    // Preset tiled workspaces (dwindle layout)
+    const WORKSPACES = {
+      1: ['terminal', 'readme', 'notepad'],
+      2: ['browser'],
+      3: ['calc', 'btop'],
+      4: ['trash'],
+      5: []
+    };
+
+    let currentWs = 1;
+    let focusedApp = 'terminal';
+    let floatingApps = new Set();
+    let toastTimer = null;
+
+    let trashItems = [
+      { name: 'my_2026_gym_plan.pdf', size: '0 KB' },
+      { name: 'hyprland_config_v47_BROKEN.conf', size: '18 KB' },
+      { name: 'password_is_1234.txt', size: '4 B' },
+      { name: 'final_final_REAL.docx', size: '1.2 MB' }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function triggerBSOD() {
+      toggleWofi(false);
+      document.getElementById('bsod-overlay').classList.remove('hidden');
+    }
+
+    function dismissBSOD() {
+      const el = document.getElementById('bsod-overlay');
+      if (!el.classList.contains('hidden')) {
+        el.classList.add('hidden');
+        showToast('Hyprland reloaded. Potato stabilized.');
+      }
+    }
+
+    // =========================================================================
+    // WAYBAR: CLOCK, STATS & WORKSPACES
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const date = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('waybar-clock').textContent = `${date} • ${time}`;
+    }
+
+    function updateStats() {
+      const cpu = Math.floor(8 + Math.random() * 22);
+      const ram = Math.floor(11 + Math.random() * 9);
+      document.getElementById('stat-cpu').textContent = `${cpu}%`;
+      document.getElementById('stat-ram').textContent = `${ram}%`;
+    }
+
+    function renderWorkspaceBar() {
+      const bar = document.getElementById('workspace-bar');
+      bar.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const hasApps = WORKSPACES[i].length > 0;
+        const btn = document.createElement('button');
+        btn.className = `ws-pill h-6 min-w-[24px] px-2 rounded-full text-[11px] flex items-center justify-center cursor-pointer ${
+          currentWs === i ? 'active' : hasApps ? 'text-mocha-lavender hover:bg-mocha-surface0' : 'text-mocha-subtext/50 hover:bg-mocha-surface0/60'
+        }`;
+        btn.textContent = i;
+        btn.title = `Workspace ${i}`;
+        btn.addEventListener('click', () => switchWorkspace(i));
+        bar.appendChild(btn);
+      }
+    }
+
+    function switchWorkspace(ws) {
+      currentWs = ws;
+      const apps = WORKSPACES[ws];
+      focusedApp = apps.length > 0 ? apps[0] : null;
+      renderWorkspaceBar();
+      renderStage();
+      updateFocusedTitle();
+    }
+
+    function updateFocusedTitle() {
+      const el = document.getElementById('focused-title');
+      if (focusedApp && APPS[focusedApp]) {
+        el.textContent = APPS[focusedApp].title;
+      } else {
+        el.textContent = `Workspace ${currentWs} (Empty)`;
+      }
+    }
+
+    // =========================================================================
+    // HYPRLAND DWINDLE TILING ENGINE
+    // =========================================================================
+    function renderStage() {
+      const stage = document.getElementById('tiling-stage');
+      const apps = WORKSPACES[currentWs];
+      stage.innerHTML = '';
+
+      if (apps.length === 0) {
+        stage.innerHTML = `
+          <div class="h-full w-full flex flex-col items-center justify-center text-center gap-3 text-mocha-subtext/70">
+            <div class="text-5xl opacity-50">󰍹</div>
+            <div class="font-mono text-sm text-mocha-lavender">Workspace ${currentWs} is zen & empty.</div>
+            <button onclick="toggleWofi(true)" class="px-4 py-1.5 rounded-full waybar-pill text-xs font-mono text-mocha-sapphire hover:text-white transition cursor-pointer">
+              Press Alt+Space or click to launch an app
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Build responsive dwindle grid container
+      const grid = document.createElement('div');
+      grid.className = 'h-full w-full grid gap-3 min-h-0';
+
+      if (apps.length === 1) {
+        grid.classList.add('grid-cols-1', 'grid-rows-1');
+      } else if (apps.length === 2) {
+        grid.classList.add('grid-cols-1', 'md:grid-cols-2', 'grid-rows-2', 'md:grid-rows-1');
+      } else if (apps.length === 3) {
+        // Classic Hyprland dwindle: left full height, right stacked top & bottom
+        grid.classList.add('grid-cols-1', 'md:grid-cols-12', 'grid-rows-3', 'md:grid-rows-2');
+      } else {
+        grid.classList.add('grid-cols-1', 'md:grid-cols-2', 'auto-rows-fr');
+      }
+
+      apps.forEach((appId, idx) => {
+        const app = APPS[appId];
+        if (!app) return;
+
+        const tile = document.createElement('section');
+        tile.dataset.appId = appId;
+        tile.className = `hypr-tile tile-anim min-h-0 min-w-0 ${focusedApp === appId ? 'active' : ''} ${floatingApps.has(appId) ? 'floating' : ''}`;
+
+        // Dwindle spans for 3-window layout on desktop
+        if (apps.length === 3) {
+          if (idx === 0) tile.classList.add('md:col-span-7', 'md:row-span-2');
+          else tile.classList.add('md:col-span-5', 'md:row-span-1');
+        }
+
+        tile.innerHTML = `
+          <div class="hypr-tile-inner">
+            <header class="shrink-0 h-8 px-3 bg-mocha-crust/65 border-b border-white/5 flex items-center justify-between text-[11px] font-mono">
+              <div class="flex items-center gap-2 min-w-0">
+                <span>${app.icon}</span>
+                <span class="font-semibold text-mocha-text truncate">${app.title}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-act="float" title="Toggle Floating" class="px-1.5 py-0.5 rounded bg-mocha-surface0/70 hover:bg-mocha-sapphire/30 text-mocha-sapphire transition cursor-pointer">
+                  ${floatingApps.has(appId) ? 'tile' : 'float'}
+                </button>
+                <button data-act="close" title="Close window" class="w-5 h-5 rounded-full bg-mocha-surface0/80 hover:bg-mocha-red hover:text-mocha-crust text-mocha-subtext flex items-center justify-center font-bold transition cursor-pointer">
+                  ×
+                </button>
+              </div>
+            </header>
+            <div class="tile-body flex-1 min-h-0 overflow-auto"></div>
+          </div>
+        `;
+
+        tile.addEventListener('mousedown', () => setFocus(appId));
+        tile.querySelector('[data-act="float"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (floatingApps.has(appId)) floatingApps.delete(appId);
+          else floatingApps.add(appId);
+          renderStage();
+        });
+        tile.querySelector('[data-act="close"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          WORKSPACES[currentWs] = WORKSPACES[currentWs].filter(id => id !== appId);
+          floatingApps.delete(appId);
+          if (focusedApp === appId) focusedApp = WORKSPACES[currentWs][0] || null;
+          renderWorkspaceBar();
+          renderStage();
+          updateFocusedTitle();
+        });
+
+        app.render(tile.querySelector('.tile-body'));
+        grid.appendChild(tile);
+      });
+
+      stage.appendChild(grid);
+    }
+
+    function setFocus(appId) {
+      if (focusedApp === appId) return;
+      focusedApp = appId;
+      document.querySelectorAll('.hypr-tile').forEach(el => {
+        el.classList.toggle('active', el.dataset.appId === appId);
+      });
+      updateFocusedTitle();
+    }
+
+    function spawnApp(appId) {
+      if (!WORKSPACES[currentWs].includes(appId)) {
+        WORKSPACES[currentWs].push(appId);
+      }
+      focusedApp = appId;
+      toggleWofi(false);
+      renderWorkspaceBar();
+      renderStage();
+      updateFocusedTitle();
+    }
+
+    // =========================================================================
+    // WOFI QUICK LAUNCHER
+    // =========================================================================
+    function toggleWofi(force = null) {
+      const overlay = document.getElementById('wofi-overlay');
+      const show = force !== null ? force : overlay.classList.contains('hidden');
+      overlay.classList.toggle('hidden', !show);
+      if (show) {
+        const input = document.getElementById('wofi-input');
+        input.value = '';
+        renderWofiList('');
+        setTimeout(() => input.focus(), 40);
+      }
+    }
+
+    function renderWofiList(query) {
+      const list = document.getElementById('wofi-list');
+      const q = query.trim().toLowerCase();
+      const items = Object.values(APPS).filter(a =>
+        a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)
+      );
+
+      list.innerHTML = items.length ? items.map(a => `
+        <button data-spawn="${a.id}" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-mocha-surface0/80 text-left transition cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl">${a.icon}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-mocha-text truncate">${a.title}</div>
+              <div class="text-[11px] font-mono text-mocha-subtext truncate">${a.desc}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-mocha-mauve shrink-0">Enter ↵</span>
+        </button>
+      `).join('') : `<div class="p-4 text-center text-xs font-mono text-mocha-subtext">No matching apps found.</div>`;
+
+      list.querySelectorAll('[data-spawn]').forEach(btn => {
+        btn.addEventListener('click', () => spawnApp(btn.dataset.spawn));
+      });
+    }
+
+    // =========================================================================
+    // APP 1: IDIOTSHELL TERMINAL WITH FASTFETCH
+    // =========================================================================
+    function renderTerminal(container) {
+      container.className = 'tile-body flex-1 flex flex-col bg-mocha-crust/75 font-mono text-xs sm:text-[12.5px] p-3 overflow-hidden min-h-0';
+      container.innerHTML = `
+        <div class="term-out flex-1 overflow-y-auto space-y-2 pr-1 pb-2 leading-relaxed"></div>
+        <form class="term-form shrink-0 flex items-center gap-2 pt-2 border-t border-white/10">
+          <span class="text-mocha-mauve font-bold shrink-0">idiot@percy</span><span class="text-mocha-subtext">:</span><span class="text-mocha-sapphire font-bold">~</span><span class="text-mocha-pink">$</span>
+          <input type="text" class="term-in flex-1 bg-transparent text-mocha-text outline-none font-mono" placeholder="try 'help', 'fastfetch', 'hyprctl', 'crash'..." autocomplete="off" spellcheck="false" />
+        </form>
+      `;
+
+      const out = container.querySelector('.term-out');
+      const form = container.querySelector('.term-form');
+      const input = container.querySelector('.term-in');
+
+      const addHTML = (html) => {
+        const d = document.createElement('div');
+        d.innerHTML = html;
+        out.appendChild(d);
+        out.scrollTop = out.scrollHeight;
+      };
+
+      const addText = (txt, cls = 'text-mocha-text') => {
+        const d = document.createElement('div');
+        d.className = `${cls} whitespace-pre-wrap break-words`;
+        d.textContent = txt;
+        out.appendChild(d);
+        out.scrollTop = out.scrollHeight;
+      };
+
+      const printFastfetch = () => {
+        const logo = [
+          '  ██████╗ ███████╗██████╗  ██████╗██╗   ██╗',
+          '  ██╔══██╗██╔════╝██╔══██╗██╔════╝╚██╗ ██╔╝',
+          '  ██████╔╝█████╗  ██████╔╝██║      ╚████╔╝ ',
+          '  ██╔═══╝ ██╔══╝  ██╔══██╗██║       ╚██╔╝  ',
+          '  ██║     ███████╗██║  ██║╚██████╗   ██║   ',
+          '  ╚═╝     ╚══════╝╚═╝  ╚═╝ ╚═════╝   ╚═╝   ',
+          '         [ IDIOT EDITION • HYPR ]          '
+        ].join('\n');
+
+        const colors = ['#1e1e2e', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#cba6f7', '#94e2d5', '#cdd6f4'];
+        const swatches = colors.map(c => `<span style="background:${c}" class="inline-block w-3.5 h-2.5 rounded-sm mr-1"></span>`).join('');
+
+        addHTML(`
+          <div class="flex flex-col xl:flex-row gap-3.5 py-1 items-start">
+            <pre class="text-[8.5px] sm:text-[9.5px] leading-[1.18] font-bold bg-gradient-to-br from-mocha-sapphire via-mocha-mauve to-mocha-pink bg-clip-text text-transparent shrink-0">${logo}</pre>
+            <div class="text-[11px] leading-snug space-y-0.5 min-w-0">
+              <div><span class="text-mocha-sapphire font-bold">idiot</span><span class="text-mocha-subtext">@</span><span class="text-mocha-mauve font-bold">percy</span></div>
+              <div class="text-mocha-surface1">─────────────────────────</div>
+              <div><span class="text-mocha-pink font-semibold">OS:</span> PercyOS Idiot Edition (Hyprland)</div>
+              <div><span class="text-mocha-pink font-semibold">Kernel:</span> 6.x-braincell-missing</div>
+              <div><span class="text-mocha-pink font-semibold">WM:</span> Hyprland (tiling badly)</div>
+              <div><span class="text-mocha-pink font-semibold">Shell:</span> idiotshell 2.0</div>
+              <div><span class="text-mocha-pink font-semibold">CPU:</span> 1x Potato @ 4.20GHz</div>
+              <div><span class="text-mocha-pink font-semibold">Memory:</span> 256MB / 64GB (Chrome ate the rest)</div>
+              <div><span class="text-mocha-pink font-semibold">Theme:</span> Catppuccin Mocha [Wayland]</div>
+              <div class="pt-1.5 flex items-center">${swatches}</div>
+            </div>
+          </div>
+        `);
+      };
+
+      const run = (raw) => {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        addHTML(`<span class="text-mocha-mauve font-bold">idiot@percy</span><span class="text-mocha-subtext">:</span><span class="text-mocha-sapphire font-bold">~</span><span class="text-mocha-pink">$</span> <span class="text-white">${raw}</span>`);
+
+        switch (cmd) {
+          case 'fastfetch':
+          case 'neofetch':
+            printFastfetch();
+            break;
+          case 'help':
+            addText(
+`Commands:
+  help            Show commands
+  fastfetch       Show PercyOS Hyprland specs
+  neofetch        Alias for fastfetch
+  clear           Clear terminal
+  whoami          Print current genius
+  ls              List files
+  cat readme.txt  Read PercyOS info
+  hyprctl         Inspect fake compositor status
+  browser [url]   Open IdiotBrowser (optional URL)
+  github          Open PercyOS repository
+  crash           Trigger fake kernel panic / BSOD`, 'text-mocha-sapphire');
+            break;
+          case 'clear':
+            out.innerHTML = '';
+            break;
+          case 'whoami':
+            addText('idiot (certified Wayland ricer)', 'text-mocha-yellow');
+            break;
+          case 'ls':
+            addText('readme.txt   hyprland.conf   regrets.bin   potato_bench.sh', 'text-mocha-green');
+            break;
+          case 'cat readme.txt':
+            addText('PercyOS: Idiot Edition\nRiced Hyprland Web Demo\nGitHub: https://github.com/fexzdev/percyos-idiot-edition', 'text-mocha-text');
+            break;
+          case 'hyprctl':
+            addText(`Hyprland 0.45.0 (built from spaghetti)\nActive workspace: ${currentWs}\nFocused window: ${focusedApp || 'none'}\nBorder gradient: cyan -> mauve -> pink`, 'text-mocha-lavender');
+            break;
+          case 'browser':
+            addText('Launching IdiotBrowser...', 'text-mocha-sapphire');
+            spawnApp('browser');
+            break;
+          case 'github':
+            addText('Opening https://github.com/fexzdev/percyos-idiot-edition ...', 'text-mocha-green');
+            window.open('https://github.com/fexzdev/percyos-idiot-edition', '_blank', 'noopener,noreferrer');
+            break;
+          case 'crash':
+            addText('Kernel panic initiated...', 'text-mocha-red');
+            setTimeout(triggerBSOD, 240);
+            break;
+          default:
+            if (cmd.startsWith('browser ')) {
+              const target = raw.trim().slice(8).trim();
+              addText(`Launching IdiotBrowser -> ${target}`, 'text-mocha-sapphire');
+              window._pendingBrowserUrl = target;
+              spawnApp('browser');
+            } else {
+              addText(`idiotshell: command not found: ${raw}. Try 'help'.`, 'text-mocha-red');
+            }
+        }
+      };
+
+      addHTML(`<span class="text-mocha-mauve font-bold">idiot@percy</span><span class="text-mocha-subtext">:</span><span class="text-mocha-sapphire font-bold">~</span><span class="text-mocha-pink">$</span> <span class="text-white">fastfetch</span>`);
+      printFastfetch();
+      addText("Type 'help' for commands.", 'text-mocha-subtext text-[11px]');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = input.value;
+        input.value = '';
+        run(v);
+      });
+
+      container.addEventListener('click', () => input.focus());
+    }
+
+    // =========================================================================
+    // APP 2: IDIOTBROWSER (LIVE INTERNET IFRAME BROWSER)
+    // =========================================================================
+    function renderBrowser(container) {
+      const HOME_URL = 'https://en.wikipedia.org/wiki/Special:Random';
+      const INITIAL_URL = window._pendingBrowserUrl
+        ? normalizeBrowserInput(window._pendingBrowserUrl)
+        : 'https://en.wikipedia.org/wiki/Hyprland';
+      window._pendingBrowserUrl = null;
+
+      let historyStack = [INITIAL_URL];
+      let historyIdx = 0;
+
+      const BOOKMARKS = [
+        { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Main_Page' },
+        { label: 'Archive.org', url: 'https://archive.org' },
+        { label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=-122.45%2C47.55%2C-122.25%2C47.68&layer=mapnik' },
+        { label: 'W3Schools', url: 'https://www.w3schools.com' },
+        { label: 'Example.com', url: 'https://example.com' },
+        { label: 'PercyOS GitHub', url: 'https://github.com/fexzdev/percyos-idiot-edition', externalOnly: true }
+      ];
+
+      function normalizeBrowserInput(raw) {
+        const val = raw.trim();
+        if (!val) return HOME_URL;
+        if (/^https?:\/\//i.test(val)) return val;
+        // Domain-like input (contains a dot and no spaces)
+        if (/^[^\s]+\.[^\s]{2,}(\/.*)?$/i.test(val)) return 'https://' + val;
+        // Otherwise search via Wikipedia search (iframe-friendly)
+        return 'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(val);
+      }
+
+      container.className = 'tile-body flex-1 flex flex-col bg-mocha-crust/80 min-h-0 overflow-hidden';
+      container.innerHTML = `
+        <!-- Toolbar -->
+        <div class="shrink-0 p-2 bg-mocha-mantle/90 border-b border-white/10 flex items-center gap-1.5">
+          <button data-nav="back" title="Back" class="w-7 h-7 rounded-lg bg-mocha-surface0/80 hover:bg-mocha-surface1 text-mocha-text text-xs font-bold flex items-center justify-center transition disabled:opacity-35 cursor-pointer">←</button>
+          <button data-nav="fwd" title="Forward" class="w-7 h-7 rounded-lg bg-mocha-surface0/80 hover:bg-mocha-surface1 text-mocha-text text-xs font-bold flex items-center justify-center transition disabled:opacity-35 cursor-pointer">→</button>
+          <button data-nav="reload" title="Reload" class="w-7 h-7 rounded-lg bg-mocha-surface0/80 hover:bg-mocha-surface1 text-mocha-sapphire text-xs font-bold flex items-center justify-center transition cursor-pointer">↻</button>
+          <button data-nav="home" title="Home" class="w-7 h-7 rounded-lg bg-mocha-surface0/80 hover:bg-mocha-surface1 text-mocha-mauve text-xs font-bold flex items-center justify-center transition cursor-pointer">⌂</button>
+
+          <form class="browser-form flex-1 min-w-0 flex items-center bg-mocha-crust/90 border border-white/10 focus-within:border-mocha-mauve rounded-lg px-2.5 h-7 gap-2 transition">
+            <span class="text-[11px] text-mocha-green shrink-0">🔒</span>
+            <input type="text" class="browser-url flex-1 min-w-0 bg-transparent text-[11px] sm:text-xs font-mono text-mocha-text outline-none" placeholder="Enter URL or search Wikipedia..." autocomplete="off" spellcheck="false" />
+          </form>
+
+          <a data-nav="external" href="${INITIAL_URL}" target="_blank" rel="noopener noreferrer" title="Open in New Tab" class="h-7 px-2.5 rounded-lg bg-mocha-blue/20 hover:bg-mocha-blue/35 border border-mocha-blue/30 text-mocha-sapphire text-[11px] font-mono font-semibold flex items-center gap-1 shrink-0 transition">
+            <span class="hidden sm:inline">External</span><span>↗</span>
+          </a>
+        </div>
+
+        <!-- Bookmarks Bar -->
+        <div class="shrink-0 px-2 py-1.5 bg-mocha-mantle/65 border-b border-white/5 flex items-center gap-1.5 overflow-x-auto text-[11px] font-mono">
+          ${BOOKMARKS.map((bm, i) => `
+            <button data-bm="${i}" class="px-2 py-0.5 rounded-md bg-mocha-surface0/65 hover:bg-mocha-mauve/25 hover:text-mocha-mauve text-mocha-subtext whitespace-nowrap transition cursor-pointer shrink-0">
+              ${bm.externalOnly ? '↗ ' : ''}${bm.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Dismissible X-Frame-Options Notice -->
+        <div class="browser-notice shrink-0 px-3 py-1.5 bg-mocha-surface0/70 border-b border-white/5 flex items-center justify-between gap-2 text-[10.5px] font-mono text-mocha-subtext">
+          <div class="truncate">
+            <span class="text-mocha-yellow font-semibold">Note:</span> Some sites (Google, GitHub, YouTube) block iframe embedding. If blank, use
+            <a data-notice-ext href="${INITIAL_URL}" target="_blank" rel="noopener noreferrer" class="text-mocha-sapphire underline hover:text-white">Open Externally ↗</a>.
+          </div>
+          <button data-dismiss-notice class="text-mocha-subtext hover:text-white px-1 cursor-pointer shrink-0" title="Dismiss">×</button>
+        </div>
+
+        <!-- Loading Indicator Bar -->
+        <div class="shrink-0 h-[2px] w-full bg-transparent overflow-hidden">
+          <div class="browser-loader h-full w-0 bg-gradient-to-r from-mocha-sapphire via-mocha-mauve to-mocha-pink transition-all duration-300"></div>
+        </div>
+
+        <!-- Live Iframe Viewport -->
+        <iframe class="browser-frame flex-1 w-full bg-white border-0 min-h-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="${INITIAL_URL}"></iframe>
+      `;
+
+      const frame = container.querySelector('.browser-frame');
+      const urlInput = container.querySelector('.browser-url');
+      const form = container.querySelector('.browser-form');
+      const loader = container.querySelector('.browser-loader');
+      const extBtn = container.querySelector('[data-nav="external"]');
+      const noticeExt = container.querySelector('[data-notice-ext]');
+      const backBtn = container.querySelector('[data-nav="back"]');
+      const fwdBtn = container.querySelector('[data-nav="fwd"]');
+      const notice = container.querySelector('.browser-notice');
+
+      urlInput.value = INITIAL_URL;
+
+      const updateNavButtons = () => {
+        backBtn.disabled = historyIdx <= 0;
+        fwdBtn.disabled = historyIdx >= historyStack.length - 1;
+      };
+
+      const startLoading = () => {
+        loader.style.width = '75%';
+      };
+
+      const finishLoading = () => {
+        loader.style.width = '100%';
+        setTimeout(() => { loader.style.width = '0%'; }, 250);
+      };
+
+      const navigate = (rawUrl, pushHistory = true) => {
+        const target = normalizeBrowserInput(rawUrl);
+        urlInput.value = target;
+        extBtn.href = target;
+        if (noticeExt) noticeExt.href = target;
+
+        if (pushHistory && historyStack[historyIdx] !== target) {
+          historyStack = historyStack.slice(0, historyIdx + 1);
+          historyStack.push(target);
+          historyIdx = historyStack.length - 1;
+        }
+        updateNavButtons();
+        startLoading();
+        frame.src = target;
+      };
+
+      frame.addEventListener('load', finishLoading);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        navigate(urlInput.value, true);
+      });
+
+      backBtn.addEventListener('click', () => {
+        if (historyIdx > 0) {
+          historyIdx--;
+          navigate(historyStack[historyIdx], false);
+        }
+      });
+
+      fwdBtn.addEventListener('click', () => {
+        if (historyIdx < historyStack.length - 1) {
+          historyIdx++;
+          navigate(historyStack[historyIdx], false);
+        }
+      });
+
+      container.querySelector('[data-nav="reload"]').addEventListener('click', () => {
+        startLoading();
+        frame.src = historyStack[historyIdx] || INITIAL_URL;
+      });
+
+      container.querySelector('[data-nav="home"]').addEventListener('click', () => {
+        navigate('https://en.wikipedia.org/wiki/Main_Page', true);
+      });
+
+      container.querySelector('[data-dismiss-notice]').addEventListener('click', () => {
+        notice.classList.add('hidden');
+      });
+
+      container.querySelectorAll('[data-bm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bm = BOOKMARKS[Number(btn.dataset.bm)];
+          if (bm.externalOnly) {
+            window.open(bm.url, '_blank', 'noopener,noreferrer');
+            showToast(`Opened ${bm.label} in a new tab.`);
+          } else {
+            navigate(bm.url, true);
+          }
+        });
+      });
+
+      updateNavButtons();
+      startLoading();
+    }
+
+    // =========================================================================
+    // APP 3: README / ABOUT
+    // =========================================================================
+    function renderReadme(container) {
+      container.className = 'tile-body flex-1 p-4 overflow-y-auto space-y-3 text-sm';
+      container.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-mocha-blue to-mocha-mauve flex items-center justify-center text-2xl shadow-lg">🧠</div>
+          <div>
+            <h2 class="font-bold text-mocha-text leading-tight">PercyOS: Idiot Edition</h2>
+            <p class="text-[11px] font-mono text-mocha-sapphire">Riced Hyprland Web Demo</p>
+          </div>
+        </div>
+        <p class="text-xs text-mocha-subtext leading-relaxed">
+          Simulated Wayland tiling compositor inspired by <strong class="text-mocha-text font-mono">fexzdev/percyos-idiot-edition</strong>. Switch workspaces 1–5 in Waybar or press <kbd class="px-1 py-0.5 rounded bg-mocha-surface0 text-mocha-text">Alt+Space</kbd> for Wofi.
+        </p>
+        <a href="https://github.com/fexzdev/percyos-idiot-edition" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-mocha-blue to-mocha-mauve text-mocha-crust font-bold text-xs shadow-lg hover:brightness-110 transition">
+          <span>View GitHub Repo</span><span>↗</span>
+        </a>
+      `;
+    }
+
+    // =========================================================================
+    // APP 3: BIG BUTTON NOTEPAD
+    // =========================================================================
+    function renderNotepad(container) {
+      const KEY = 'percyos_hypr_notepad_v1';
+      container.className = 'tile-body flex-1 flex flex-col p-3 gap-2 min-h-0';
+      container.innerHTML = `
+        <textarea class="note-area flex-1 w-full rounded-xl bg-mocha-crust/70 border border-white/10 p-3 text-base font-medium text-mocha-text placeholder-mocha-subtext/40 outline-none focus:border-mocha-mauve resize-none" placeholder="Write big notes..."></textarea>
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button data-act="save" class="py-2 rounded-xl bg-mocha-blue text-mocha-crust font-bold text-xs hover:brightness-110 transition cursor-pointer">💾 Save</button>
+          <button data-act="clear" class="py-2 rounded-xl bg-mocha-surface0 hover:bg-mocha-red hover:text-mocha-crust text-mocha-text font-bold text-xs transition cursor-pointer">🗑️ Clear</button>
+        </div>
+      `;
+      const area = container.querySelector('.note-area');
+      const saved = localStorage.getItem(KEY);
+      area.value = saved !== null ? saved : 'PercyOS notes (auto-persisted).\nRemember: never delete your hyprland.conf without a backup.';
+      container.querySelector('[data-act="save"]').addEventListener('click', () => {
+        localStorage.setItem(KEY, area.value);
+        showToast('Saved note to localStorage!');
+      });
+      container.querySelector('[data-act="clear"]').addEventListener('click', () => {
+        area.value = '';
+        localStorage.setItem(KEY, '');
+        showToast('Note cleared.');
+      });
+    }
+
+    // =========================================================================
+    // APP 4: SARCASTIC CALCULATOR
+    // =========================================================================
+    function renderCalculator(container) {
+      let expr = '';
+      const snark = ['Trust the potato.', 'Close enough.', 'You needed Hyprland for that?', 'Math is overrated.', 'Verified by vibes.'];
+      container.className = 'tile-body flex-1 flex flex-col p-3 gap-2.5 min-h-0';
+      container.innerHTML = `
+        <div class="rounded-xl bg-mocha-crust/80 border border-white/10 p-3 text-right">
+          <div class="calc-snark text-[11px] font-mono text-mocha-yellow truncate">Ready for questionable math</div>
+          <div class="calc-disp text-2xl sm:text-3xl font-mono font-bold text-mocha-text truncate mt-0.5">0</div>
+        </div>
+        <div class="calc-grid flex-1 grid grid-cols-4 gap-1.5 min-h-0"></div>
+      `;
+      const disp = container.querySelector('.calc-disp');
+      const msg = container.querySelector('.calc-snark');
+      const grid = container.querySelector('.calc-grid');
+
+      ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='].forEach(k => {
+        const b = document.createElement('button');
+        const op = ['/', '*', '-', '+'].includes(k);
+        b.className = `rounded-xl font-bold text-sm transition active:scale-95 cursor-pointer ${
+          k === '=' ? 'bg-gradient-to-r from-mocha-blue to-mocha-mauve text-mocha-crust' :
+          k === 'C' ? 'bg-mocha-red/85 text-mocha-crust' :
+          op ? 'bg-mocha-surface1 text-mocha-sapphire' :
+          'bg-mocha-surface0/70 hover:bg-mocha-surface1 text-mocha-text'
+        }`;
+        b.textContent = k;
+        b.addEventListener('click', () => {
+          if (k === 'C') { expr = ''; disp.textContent = '0'; msg.textContent = 'Forgotten.'; }
+          else if (k === '⌫') { expr = expr.slice(0, -1); disp.textContent = expr || '0'; }
+          else if (k === '=') {
+            try {
+              if (!/^[0-9+\-*/().\s]+$/.test(expr)) throw new Error('bad');
+              const r = Function(`"use strict"; return (${expr || 0})`)();
+              if (!Number.isFinite(r)) { disp.textContent = 'Nope'; msg.textContent = 'Dividing by zero? Bold move.'; expr = ''; return; }
+              expr = String(Number(r.toFixed(8)));
+              disp.textContent = expr;
+              msg.textContent = snark[Math.floor(Math.random() * snark.length)];
+            } catch { disp.textContent = 'Err'; msg.textContent = 'Illegal math detected.'; expr = ''; }
+          } else { expr += k; disp.textContent = expr; msg.textContent = 'Are you sure?'; }
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // APP 5: SYSTEM MONITOR (BTOP STYLE)
+    // =========================================================================
+    function renderBtop(container) {
+      container.className = 'tile-body flex-1 p-4 font-mono text-xs space-y-4 overflow-y-auto';
+      container.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-mocha-green"><span>CPU (1x Potato @ 4.20GHz)</span><span>18%</span></div>
+          <div class="h-3 rounded-full bg-mocha-surface0 overflow-hidden"><div class="h-full w-[18%] bg-gradient-to-r from-mocha-green to-mocha-teal rounded-full"></div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-mocha-peach"><span>RAM (Chrome tabs)</span><span>94%</span></div>
+          <div class="h-3 rounded-full bg-mocha-surface0 overflow-hidden"><div class="h-full w-[94%] bg-gradient-to-r from-mocha-yellow to-mocha-red rounded-full"></div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-mocha-mauve"><span>Braincells Remaining</span><span>2%</span></div>
+          <div class="h-3 rounded-full bg-mocha-surface0 overflow-hidden"><div class="h-full w-[2%] bg-mocha-mauve rounded-full"></div></div>
+        </div>
+        <div class="rounded-xl bg-mocha-crust/70 border border-white/10 p-3 space-y-1 text-[11px]">
+          <div class="text-mocha-sapphire font-bold mb-1">TOP PROCESSES</div>
+          <div class="flex justify-between"><span>chrome (47 tabs)</span><span class="text-mocha-red">59.8 GB</span></div>
+          <div class="flex justify-between"><span>hyprland (vibe check)</span><span class="text-mocha-green">140 MB</span></div>
+          <div class="flex justify-between"><span>idiotshell</span><span class="text-mocha-yellow">4.2 MB</span></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // APP 6: REGRETS / TRASH
+    // =========================================================================
+    function renderTrash(container) {
+      container.className = 'tile-body flex-1 flex flex-col p-4 gap-3 min-h-0';
+      const draw = () => {
+        if (!trashItems.length) {
+          container.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center text-center gap-2 text-mocha-subtext"><div class="text-4xl">✨</div><div class="font-bold text-mocha-text">No regrets left!</div></div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="flex-1 overflow-y-auto space-y-2">
+            ${trashItems.map(i => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-mocha-crust/70 border border-white/10 text-xs font-mono">
+                <span class="text-mocha-text truncate pr-2">📄 ${i.name}</span>
+                <span class="text-mocha-subtext shrink-0">${i.size}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button class="empty-btn w-full py-2.5 rounded-xl bg-mocha-red text-mocha-crust font-bold text-xs hover:brightness-110 transition cursor-pointer">🔥 Empty Regrets</button>
+        `;
+        container.querySelector('.empty-btn').addEventListener('click', () => {
+          trashItems = [];
+          draw();
+          showToast('Regrets permanently deleted.');
+        });
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // GLOBAL SHORTCUTS & INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(updateStats, 2500);
+
+      renderWorkspaceBar();
+      renderStage();
+      updateFocusedTitle();
+
+      document.getElementById('launcher-btn').addEventListener('click', () => toggleWofi());
+      document.getElementById('browser-bar-btn').addEventListener('click', () => spawnApp('browser'));
+      document.getElementById('power-btn').addEventListener('click', triggerBSOD);
+      document.getElementById('bsod-overlay').addEventListener('click', dismissBSOD);
+
+      document.getElementById('wofi-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'wofi-overlay') toggleWofi(false);
+      });
+      document.getElementById('wofi-input').addEventListener('input', (e) => renderWofiList(e.target.value));
+
+      document.addEventListener('keydown', (e) => {
+        const bsodOpen = !document.getElementById('bsod-overlay').classList.contains('hidden');
+        if (bsodOpen) { dismissBSOD(); return; }
+
+        if (e.key === 'Escape') {
+          toggleWofi(false);
+          return;
+        }
+
+        const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+
+        // Alt+Space or / opens Wofi
+        if ((e.altKey && e.code === 'Space') || (!typing && e.key === '/')) {
+          e.preventDefault();
+          toggleWofi(true);
+          return;
+        }
+
+        // Number keys 1-5 switch workspaces when not typing
+        if (!typing && ['1', '2', '3', '4', '5'].includes(e.key)) {
+          switchWorkspace(Number(e.key));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
