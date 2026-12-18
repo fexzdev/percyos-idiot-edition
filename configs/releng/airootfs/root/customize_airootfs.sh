@@ -28,6 +28,7 @@ if ! command -v paru >/dev/null 2>&1; then
     git clone --depth 1 https://aur.archlinux.org/paru.git "${build_dir}/paru"
     chown -R percy:percy "${build_dir}"
     sudo -u percy bash -c "cd '${build_dir}/paru' && makepkg --noconfirm --nocheck"
-    pacman -U --noconfirm "${build_dir}"/paru/*.pkg.tar.*
+    mapfile -t paru_pkgs < <(find "${build_dir}/paru" -maxdepth 1 -name 'paru-*.pkg.tar.*' ! -name 'paru-debug-*')
+    pacman -U --noconfirm "${paru_pkgs[@]}"
     rm -rf "${build_dir}"
 fi
