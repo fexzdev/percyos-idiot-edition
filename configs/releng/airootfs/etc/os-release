@@ -1,0 +1,11 @@
+NAME="PercyOS"
+PRETTY_NAME="PercyOS"
+ID=percyos
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;127;255;212"
+HOME_URL="https://github.com/notfexz/PercyOS"
+DOCUMENTATION_URL="https://wiki.archlinux.org/title/Installation_guide"
+SUPPORT_URL="https://github.com/notfexz/PercyOS/issues"
+BUG_REPORT_URL="https://github.com/notfexz/PercyOS/issues"
+LOGO=percyos

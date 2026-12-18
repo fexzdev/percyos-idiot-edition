@@ -2,6 +2,7 @@ alsa-utils
 arch-install-scripts
 archinstall
 base
+base-devel
 bcachefs-tools
 bind
 bolt
@@ -25,10 +26,14 @@ espeakup
 ethtool
 exfatprogs
 f2fs-tools
+fastfetch
 fatresize
 foot-terminfo
 fsarchiver
 ghostty-terminfo
+git
+gnome
+gnome-tweaks
 gpart
 gpm
 gptfdisk
@@ -67,6 +72,7 @@ mtools
 nano
 nbd
 ndisc6
+networkmanager
 nfs-utils
 nilfs-utils
 nmap
@@ -86,6 +92,7 @@ pptpclient
 pv
 qemu-guest-agent
 rsync
+rust
 rxvt-unicode-terminfo
 screen
 sdparm

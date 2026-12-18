@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# PercyOS: Chiron trains heroes, and chiron runs paru.
+exec /usr/bin/paru "$@"

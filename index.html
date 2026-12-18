@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PercyOS - A Percy Jackson and the Olympians Desktop</title>
+<style>
+  :root {
+    --sea: #062b25;
+    --deep: #031712;
+    --wave: #0f5c4a;
+    --foam: #7fffd4;
+    --gold: #f2c14e;
+    --text: #e8fff8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 20% 0%, var(--wave), var(--sea) 45%, var(--deep) 100%);
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 4rem 1.5rem 2rem;
+  }
+  .trident {
+    width: 72px;
+    height: 72px;
+    fill: none;
+    stroke: var(--foam);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 12px rgba(127, 255, 212, .55));
+  }
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+    margin: .4rem 0 .2rem;
+    letter-spacing: .08em;
+    color: var(--foam);
+    text-shadow: 0 0 24px rgba(127, 255, 212, .35);
+  }
+  .tagline { color: var(--gold); font-size: 1.15rem; margin: 0; }
+  main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+  .hero {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(127, 255, 212, .3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  }
+  .hero img { display: block; width: 100%; height: auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .card {
+    background: rgba(3, 23, 18, .72);
+    border: 1px solid rgba(127, 255, 212, .22);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+  .card h2 { margin-top: 0; color: var(--foam); font-size: 1.1rem; }
+  .card p { margin-bottom: 0; line-height: 1.5; color: #c9efe4; }
+  code {
+    background: rgba(127, 255, 212, .12);
+    color: var(--foam);
+    padding: .1rem .4rem;
+    border-radius: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: #8fc7b8;
+    font-size: .9rem;
+    border-top: 1px solid rgba(127, 255, 212, .15);
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="trident" viewBox="0 0 64 64" aria-label="Green trident">
+    <path d="M32 58V22"/>
+    <path d="M16 20v14c0 8 6 14 16 14s16-6 16-14V20"/>
+    <path d="M16 20l-5 7 5 7"/>
+    <path d="M48 20l5 7-5 7"/>
+    <path d="M32 22l-5-7 5-7 5 7z"/>
+    <path d="M24 58h16"/>
+  </svg>
+  <h1>PercyOS</h1>
+  <p class="tagline">A Percy Jackson and the Olympians themed Arch Linux live desktop</p>
+</header>
+<main>
+  <div class="hero">
+    <img src="configs/releng/airootfs/usr/share/backgrounds/percyos/percy-wallpaper.jpg"
+         alt="Percy Jackson, Annabeth Chase and Grover Underwood standing together inside a water vortex">
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>GNOME Desktop</h2>
+      <p>GNOME with GDM starts automatically and logs in as the live user <code>percy</code>. The wallpaper shows Percy, Annabeth and Grover together.</p>
+    </div>
+    <div class="card">
+      <h2>paru Preinstalled</h2>
+      <p>The AUR helper <code>paru</code> is built into the image. Type <code>chiron</code> to run paru, because Chiron trains heroes.</p>
+    </div>
+    <div class="card">
+      <h2>Custom fastfetch</h2>
+      <p><code>fastfetch</code> is preinstalled with a custom green trident logo and PercyOS system modules.</p>
+    </div>
+    <div class="card">
+      <h2>PercyOS Branding</h2>
+      <p>ISO name, volume label, boot menus, hostname and MOTD all use the PercyOS name instead of Arch Linux.</p>
+    </div>
+  </div>
+</main>
+<footer>
+  PercyOS - Camp Half-Blood is online. Built with archiso.
+</footer>
+</body>
+</html>
