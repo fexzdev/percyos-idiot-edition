@@ -16,5 +16,7 @@ Welcome to PercyOS - Camp Half-Blood is online.
             /___\
 
   Use `chiron` to run paru (AUR helper).
+  Use `hades` to open a root shell.
+  Use `zeus` to run sudo.
   Use `fastfetch` to see your system.
   The gods of Olympus approve this desktop.

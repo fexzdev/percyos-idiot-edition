@@ -1,0 +1,11 @@
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/percyos/signinpage.webp'
+picture-uri-dark='file:///usr/share/backgrounds/percyos/signinpage.webp'
+picture-options='zoom'
+primary-color='#0b3d2e'
+secondary-color='#0b3d2e'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/percyos/signinpage.webp'
+picture-uri-dark='file:///usr/share/backgrounds/percyos/signinpage.webp'
+picture-options='zoom'

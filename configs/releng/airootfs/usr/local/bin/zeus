@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# PercyOS: Zeus rules Olympus, and zeus runs sudo.
+exec sudo "$@"

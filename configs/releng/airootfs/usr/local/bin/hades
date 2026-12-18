@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# PercyOS: Hades rules the underworld, and hades opens a root shell.
+exec sudo -i "$@"

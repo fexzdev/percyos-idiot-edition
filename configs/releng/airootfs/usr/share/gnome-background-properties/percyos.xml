@@ -2,9 +2,27 @@
 <!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
 <wallpapers>
   <wallpaper deleted="false">
+    <name>PercyOS - Camp Half-Blood Trio</name>
+    <filename>/usr/share/backgrounds/percyos/defaultscreen.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/percyos/defaultscreen.jpg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0b3d2e</pcolor>
+    <scolor>#0b3d2e</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
     <name>PercyOS - Camp Half-Blood</name>
-    <filename>/usr/share/backgrounds/percyos/percy-wallpaper.jpg</filename>
-    <filename-dark>/usr/share/backgrounds/percyos/percy-wallpaper.jpg</filename-dark>
+    <filename>/usr/share/backgrounds/percyos/signinpage.webp</filename>
+    <filename-dark>/usr/share/backgrounds/percyos/signinpage.webp</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0b3d2e</pcolor>
+    <scolor>#0b3d2e</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>PercyOS - Sword Training</name>
+    <filename>/usr/share/backgrounds/percyos/wallpaper2.jpg</filename>
+    <filename-dark>/usr/share/backgrounds/percyos/wallpaper2.jpg</filename-dark>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0b3d2e</pcolor>
